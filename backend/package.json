@@ -1,0 +1,44 @@
+{
+  "name": "crm-petulap-backend",
+  "version": "2.0.0",
+  "description": "CRM Petulap Backend Empresarial con Supabase",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "migrate": "node scripts/migrate-from-sheets.js"
+  },
+  "keywords": ["crm", "petulap", "supabase", "nodejs"],
+  "author": "Julio Robles",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "express-rate-limit": "^7.1.5",
+    "express-validator": "^7.0.1",
+    "winston": "^3.11.0",
+    "dotenv": "^16.3.1",
+    "uuid": "^9.0.1",
+    "moment": "^2.29.4",
+    "xlsx": "^0.18.5",
+    "puppeteer": "^21.6.1",
+    "web-push": "^3.6.6",
+    "redis": "^4.6.12",
+    "lodash": "^4.17.21"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3",
+    "@babel/preset-env": "^7.23.6"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+

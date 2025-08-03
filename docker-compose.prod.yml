@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  # Frontend React (Producción)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - VITE_API_URL=https://api.tudominio.com/api
+      - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
+      - VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
+    networks:
+      - crm-network
+
+  # Backend Node.js (Producción)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - FRONTEND_URL=https://tudominio.com
+      - REDIS_URL=redis://redis:6379
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - LOG_LEVEL=warn
+    volumes:
+      - ./backend/logs:/app/logs
+    depends_on:
+      - redis
+    networks:
+      - crm-network
+
+  # Redis para caché y sesiones
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    networks:
+      - crm-network
+
+  # Nginx como proxy reverso y servidor web
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.prod.conf:/etc/nginx/nginx.conf:ro
+      # ATENCION: Descomentar y configurar la ruta a tus certificados SSL.
+      # Asegúrate de que los archivos fullchain.pem y privkey.pem existan en la carpeta ./ssl
+      # - ./ssl:/etc/nginx/ssl:ro 
+      - ./logs/nginx:/var/log/nginx
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - crm-network
+
+  # Watchtower para actualizaciones automáticas
+  watchtower:
+    image: containrrr/watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --interval 30
+
+volumes:
+  redis_data:
+
+networks:
+  crm-network:
+    driver: bridge
